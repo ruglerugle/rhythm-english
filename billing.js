@@ -519,7 +519,7 @@ function scoreCard(r, blob) {
     el('div', { className: 'sc-meters' },
       meter('発音', r.pron, `正確さ ${r.accuracy}　流ちょうさ ${r.fluency}　言えた割合 ${r.completeness}`),
       meter('リズム', rh.score, rhythmSub || '強い音が少ない文なので、リズムは測りません'),
-      meter('抑揚', r.prosody)),
+      meter('抑揚', r.prosody, r.prosody == null ? '測定できませんでした' : '')),
     words,
     el('div', { className: 'sc-chart' },
       el('div', { className: 'sc-label', textContent: '声の長さの図（赤＝強い音、灰色＝弱い音）' }),
