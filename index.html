@@ -233,6 +233,11 @@ details.tips ol { margin: 6px 0 4px; padding-left: 1.3em; }
 .sent::after { content: "›"; color: var(--accent); font-weight: 900; font-size: 1.3rem; line-height: 1; }
 .sent .en { flex: 1; font-size: 1.02rem; color: var(--muted); }
 .sent .en b { color: var(--strong); }
+.sent .ex { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; margin-bottom: 2px; font-size: .78rem; font-weight: 700; color: var(--accent); font-family: inherit; }
+.sent .ex span { color: var(--muted); font-weight: 500; }
+.player .ex-box { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; margin: 14px auto 0; padding: 8px 14px; max-width: 640px; border-left: 4px solid var(--accent); border-radius: 4px 12px 12px 4px; background: var(--accent-soft); }
+.player .ex-box b { color: var(--accent-dark); font-size: 1.05rem; }
+.player .ex-box span { color: var(--muted); font-weight: 700; font-size: .92rem; }
 .sent .meta { font-size: .76rem; color: var(--muted); white-space: nowrap; }
 .sent .tick { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: .78rem; font-weight: 900; background: var(--soft); box-shadow: 0 0 0 1px var(--line) inset; color: #fff; }
 .sent .tick:not(:empty) { background: var(--ok); box-shadow: none; }
@@ -773,6 +778,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
   </div>
   <div class="player" id="player">
     <div class="lane-wrap"><div id="laneWork"></div></div>
+    <p class="ex-box" id="workEx" hidden></p>
     <div class="ja" id="workJa"></div>
     <div class="status big" id="workStatus"></div>
     <div class="main-btns">
@@ -887,6 +893,26 @@ const LEVELS = [
       { id: 'f-20', t: 'Did you have a *good* *week*end?', ja: '週末は楽しかった？', notes: ['Did you have a は「ディジュハヴァ」→「ジュヴァ」くらい。全部すき間に入ります。'] },
       { id: 'f-21', t: '*Where* is the *sta*tion?', ja: '駅はどこですか？', notes: ["Where is the は「ウェアズダ」。is は Where's のように縮みます。"] },
       { id: 'f-22', t: '*What* are you *go*ing to *have*?', ja: '何を注文する？', notes: ['What are you going to は「ワダヤガナ」。'] },
+    ],
+  },
+  {
+    id: 'TALK', name: '口語表現', desc: '会話でよく使う言い回しです。I wonder if（〜かなあ）や , though（〜だけどね）のような言い回しの部分は、弱く速く言うのがふつう。言いたい中身のほうに手拍子が来ます。',
+    items: [
+      { id: 't-1', t: 'I *won*der if it\'ll *rain* to*mor*·row.', ex: 'I wonder if 〜', exJa: '〜かなあ', ja: '明日、雨が降るかなあ。', notes: ['I wonder if 〜 は「〜かなあ」と、ひとりごとのように考えるときの言い方。答えを求めない、やわらかい疑問です。', 'wonder if it\'ll は「ワンダリフィル」と1かたまり。'] },
+      { id: 't-2', t: 'I *won*der if she\'s *home*.', ex: 'I wonder if 〜', exJa: '〜かなあ', ja: '彼女、家にいるかなあ。', notes: ['if のあとは、ふつうの文の語順（she\'s home）。疑問文の形にしません。'] },
+      { id: 't-3', t: 'The *food* was *good*, though.', ex: '〜, though', exJa: '〜だけどね', ja: '料理はおいしかったけどね。', notes: ['文の最後の though は「〜だけどね」。前の話にちょっと反対のことを付け足します。', 'though は弱く短く「ゾウ」。最後の手拍子は good です。'] },
+      { id: 't-4', t: 'It\'s a *bit* *pric*ey, though.', ex: '〜, though', exJa: '〜だけどね', ja: 'ちょっと高いけどね。', notes: ['ほめたあとに「でもね」と付け足すときによく使います。', "It's a は「イッツァ」と1かたまり。"] },
+      { id: 't-5', t: 'I *guess* you\'re *right*.', ex: 'I guess 〜', exJa: '〜かな（たぶん〜だと思う）', ja: 'まあ、きみの言うとおりかな。', notes: ['I think より自信がないときの「〜かな」。しぶしぶ認めるときにも使います。', "you're は「ヨア」と弱く。"] },
+      { id: 't-6', t: 'You\'re *com*ing to*night*, right?', ex: '〜, right?', exJa: '〜だよね？', ja: '今夜来るよね？', notes: ['文の最後に , right? を付けると「〜だよね？」と確かめる言い方になります。', 'right は語尾を上げて軽く。手拍子は coming と night。'] },
+      { id: 't-7', t: 'I *mean*, it\'s *not* *bad*.', ex: 'I mean, 〜', exJa: 'いや、その〜／つまり〜', ja: 'いや、悪くはないんだけどさ。', notes: ['I mean は、言い直したり、言いたいことを補ったりするときの前置き。', 'not と bad の両方に手拍子。否定の not は強く言います。'] },
+      { id: 't-8', t: 'I\'m *kind* of *tired*.', ex: 'kind of 〜', exJa: 'なんか〜／ちょっと〜', ja: 'なんかちょっと疲れた。', notes: ['kind of は言い切りをやわらげる「なんか」「ちょっと」。', 'kind of は kinda「カインダ」と縮みます。'] },
+      { id: 't-9', t: 'I was *won*der·ing if you could *help* me.', ex: 'I was wondering if 〜', exJa: '〜してもらえないかなと思って', ja: '手伝ってもらえないかなと思って。', notes: ['I wonder if を過去進行形にすると、ていねいで遠回しなお願いになります。', 'wondering if you could は「ワンダリンギフュクッ」と一気に。'] },
+      { id: 't-10', t: 'It\'s *not* like I *care*.', ex: "It's not like 〜", exJa: '別に〜というわけじゃない', ja: '別に気にしてるわけじゃないけど。', notes: ["It's not like 〜 は「別に〜ってわけじゃない」。照れかくしや言い訳にも使います。", 'like I は「ライカイ」とつなげます。'] },
+      { id: 't-11', t: 'Do you *want* to get *cof*fee or *some*thing?', ex: '〜 or something', exJa: '〜とか（〜か何か）', ja: 'コーヒーか何か飲みに行かない？', notes: ['or something は「〜とか」とぼかす言い方。誘うときに押しつけがましくなりません。', 'Do you want to は「ジュワナ」まで縮みます。'] },
+      { id: 't-12', t: 'No *won*der you\'re *tired*.', ex: 'No wonder 〜', exJa: 'どうりで〜', ja: 'どうりで疲れてるわけだ。', notes: ['No wonder 〜 は「どうりで〜なわけだ」。理由がわかって納得したときに言います。', 'wonder の WON に手拍子。No は軽く前に置きます。'] },
+      { id: 't-13', t: 'I *bet* she\'ll *love* it.', ex: 'I bet 〜', exJa: 'きっと〜だよ', ja: 'きっと彼女、喜ぶよ。', notes: ['I bet 〜 は「きっと〜だよ」。かなり自信があるときの言い方です。', "she'll は「シル」と弱く。love it は「ラヴィッ」。"] },
+      { id: 't-14', t: '*Not* that I *know* of.', ex: 'Not that I know of.', exJa: '知ってる限りでは、ないよ', ja: '（わたしの）知ってる限りでは、ないね。', notes: ['「〜ある？」と聞かれて、自信がないけれど「ないと思う」と答える決まり文句。', 'that I は「ダライ」とつながります。'] },
+      { id: 't-15', t: '*Thanks* *an*y·way.', ex: '〜 anyway', exJa: 'とにかく〜／それでも〜', ja: 'とにかく、ありがとう。', notes: ['うまくいかなかったけれど、してくれたことにお礼を言うときの決まり文句。', 'anyway は AN が強く、y・way は弱い。'] },
     ],
   },
 ];
@@ -1465,7 +1491,7 @@ function loadStore() {
   }
 }
 // 古い形の記録を直す（学習記録で別の端末から古い形が戻ってきても、読むたびに直す）
-// - 口トレの文の記録は best ではなく drillBest に入れる（best は③の38文だけ。学習記録はこの数を数える）
+// - 口トレの文の記録は best ではなく drillBest に入れる（best は③のリズム練習の文だけ。学習記録はこの数を数える）
 // - 口トレの「今日やった文」は day/done の1組ではなく、日ごとの days に入れる（端末間で足し合わせても日がまざらない）
 function migrateStore(st) {
   const drillIds = new Set(DRILLS.flatMap((m) => m.items.map((it) => it.id)));
@@ -1631,8 +1657,9 @@ function renderTabs() {
   }));
 }
 
+const escHTML = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function sentenceHTML(parsed) {
-  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = escHTML;
   return parsed.words.map((w) => w.sylls.map((si) => {
     const s = parsed.sylls[si];
     const t = esc(s.text + s.punct);
@@ -1646,7 +1673,8 @@ function renderList() {
     const parsed = parseSentence(it.t);
     const b = document.createElement('button');
     b.className = 'sent' + (it === work.item ? ' on' : '');
-    b.innerHTML = `<span class="tick">${store.best[it.id] ? '✓' : ''}</span><span class="en">${sentenceHTML(parsed)}</span><span class="meta">${parsed.beats.length}拍</span>`;
+    const ex = it.ex ? `<small class="ex">${escHTML(it.ex)}<span>${escHTML(it.exJa || '')}</span></small>` : '';
+    b.innerHTML = `<span class="tick">${store.best[it.id] ? '✓' : ''}</span><span class="en">${ex}${sentenceHTML(parsed)}</span><span class="meta">${parsed.beats.length}拍</span>`;
     b.addEventListener('click', () => openFocus(it));
     return b;
   }));
@@ -1655,6 +1683,9 @@ function renderList() {
 function renderPlayer() {
   const it = work.item;
   work.lane = mountLane($('laneWork'), parseSentence(it.t));
+  const ex = $('workEx');
+  ex.hidden = !it.ex;
+  ex.replaceChildren(...(it.ex ? [el('b', { className: 'en', textContent: it.ex }), el('span', { textContent: it.exJa || '' })] : []));
   $('workJa').textContent = it.ja;
   $('workNotes').replaceChildren(...(it.notes || []).map((n) => {
     const li = document.createElement('li');
