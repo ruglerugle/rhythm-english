@@ -236,6 +236,8 @@ const startCheckout = async () => {
   const { url } = await apiPost('/api/checkout');
   location.href = url;
 };
+// 続けてすることが有料の申し込みなら、やめる（無料の登録を選び直した・画面を閉じた）
+const dropCheckout = () => { if (afterSignIn === startCheckout) afterSignIn = null; };
 
 const PASSKEY_NOTE = '英語リズム・トレーニング用のパスキー（指紋・顔・PINでログインするしくみ）を作ります。パスワードやメールアドレスは要りません。';
 
@@ -583,9 +585,14 @@ function initBilling() {
   $('acctRecoverBtn').addEventListener('click', recoverAccount);
   $('acctDlg').addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('[data-goto]') : null;
-    if (b) openAcct(b.dataset.goto);
+    if (!b) return;
+    if (b.dataset.goto === 'register') dropCheckout(); // ログイン画面の「こちらから無料で…登録」
+    openAcct(b.dataset.goto);
   });
   $('acctClose').addEventListener('click', () => { afterSignIn = null; closeAcct(); });
+  // Esc・Android の「戻る」で閉じたときも、申し込みはやめる（close は遅れて届くことがあり、cancel は届かないことがあるので、両方で見る）
+  $('acctDlg').addEventListener('cancel', dropCheckout);
+  $('acctDlg').addEventListener('close', dropCheckout);
   // 文を移ったら、前の文の採点結果は消す
   const clearScore = () => { $('scoreBox').replaceChildren(); };
   ['focusPrev', 'focusNext', 'focusClose'].forEach((id) => $(id).addEventListener('click', clearScore));
